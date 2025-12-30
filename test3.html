@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hành Trình Năm Mới 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Playfair+Display:wght@700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #C0392B;
+            --gold-accent: #D4AF37;
+            --dark-bg: #0a0a0a;
+            --paper-color: #f1e5ac;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* 1. Màn hình đếm ngược - Tối ưu font cho mọi màn hình */
+        #countdown-screen {
+            position: fixed; inset: 0;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 25vw; /* Linh hoạt theo chiều rộng */
+            color: var(--gold-accent);
+            z-index: 100;
+            background: radial-gradient(circle, #2c3e50 0%, #000 100%);
+        }
+
+        @media (min-width: 1024px) { #countdown-screen { font-size: 15vw; } }
+
+        /* 2. Màn hình câu hỏi */
+        #question-screen {
+            position: fixed; inset: 0;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; z-index: 90; background: #000; padding: 20px;
+        }
+
+        #question-screen h1 { font-size: 1.5rem; line-height: 1.4; }
+        @media (min-width: 768px) { #question-screen h1 { font-size: 2.5rem; } }
+
+        #ready-btn {
+            margin-top: 30px; padding: 15px 40px; font-size: 1.2rem;
+            background: var(--primary-red); color: var(--gold-accent);
+            border: 2px solid var(--gold-accent); cursor: pointer;
+            border-radius: 50px; transition: 0.3s; text-transform: uppercase; font-weight: bold;
+        }
+
+        /* 3. Trình chiếu ảnh - Responsive Card */
+        #gallery-screen {
+            position: fixed; inset: 0; display: none; z-index: 80; background: #000;
+        }
+
+        .photo-card {
+            position: absolute; top: 50%; left: 50%;
+            width: 85vw; height: 60vh; /* Mobile mặc định */
+            transform: translate(-50%, -45%) scale(0.85);
+            opacity: 0; 
+            transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease-in-out, filter 1.2s;
+            border: 5px solid #fff; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            visibility: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .photo-card { width: 70vw; height: 75vh; border-width: 10px; }
+        }
+
+        .photo-card.active { visibility: visible; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .photo-card.exit { opacity: 0; transform: translate(-50%, -55%) scale(1.05); filter: blur(10px); }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; }
+
+        .caption {
+            position: absolute; bottom: 20px; left: 20px; right: 20px;
+            font-family: 'Playfair Display', serif; font-size: 1.2rem;
+            color: white; text-shadow: 2px 2px 8px black; opacity: 0;
+            transition: 1s ease 0.8s; text-align: left;
+        }
+        @media (min-width: 768px) { .caption { font-size: 2.5rem; bottom: 40px; left: 40px; } }
+        .photo-card.active .caption { opacity: 1; transform: translateY(-10px); }
+
+        .fast-flicker { animation: flicker 0.1s infinite; filter: grayscale(0.7) contrast(1.5); }
+        @keyframes flicker { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* 4. Màn hình Lì xì & Thư pháp - Cực kỳ Responsive */
+        #lixi-screen {
+            position: fixed; inset: 0;
+            display: none; justify-content: center; align-items: center;
+            background: radial-gradient(circle, #3d0a06 0%, #000 100%);
+            z-index: 70; padding: 20px;
+        }
+
+        .lixi-container {
+            position: relative;
+            display: flex;
+            flex-direction: column; /* Mobile xếp dọc */
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            justify-content: center;
+        }
+
+        @media (min-width: 1024px) {
+            .lixi-container { flex-direction: row; gap: 60px; }
+        }
+
+        .envelope {
+            width: 150px; height: 220px; /* Nhỏ hơn cho mobile */
+            background: linear-gradient(135deg, #c0392b 0%, #8e1b10 100%);
+            border-radius: 12px; position: relative; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 3px solid var(--gold-accent);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 20; transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) { .envelope { width: 200px; height: 300px; } }
+
+        .envelope::before {
+            content: "Tết"; font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem; color: var(--gold-accent);
+        }
+        @media (min-width: 768px) { .envelope::before { font-size: 5rem; } }
+
+        .envelope:hover { transform: scale(1.05); }
+
+        /* Thư pháp linh hoạt */
+        .scroll {
+            width: 160px; 
+            height: 0; 
+            background-color: var(--paper-color);
+            border-left: 5px solid #8e1b10;
+            border-right: 5px solid #8e1b10;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: height 1.5s ease-in-out;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            z-index: 15;
+            position: relative;
+        }
+
+        @media (min-width: 768px) { .scroll { width: 220px; border-left-width: 8px; border-right-width: 8px; } }
+
+        .scroll.open { 
+            height: 40vh; /* Theo chiều cao màn hình mobile */
+        }
+        @media (min-width: 1024px) { .scroll.open { height: 500px; } }
+
+        .scroll-wood {
+            position: sticky; top: 0; width: 100%; height: 15px;
+            background: #5d1109; z-index: 10; flex-shrink: 0;
+        }
+        .wood-bottom { position: sticky; bottom: 0; top: auto; }
+
+        .scroll-content { padding: 20px 5px; flex-grow: 1; display: flex; justify-content: center; }
+
+        .scroll-text {
+            writing-mode: vertical-rl; 
+            text-orientation: upright;
+            color: #8e1b10; 
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem; 
+            letter-spacing: 5px;
+            line-height: 1.2;
+            white-space: nowrap;
+            font-weight: bold;
+            text-align: center;
+        }
+        @media (min-width: 768px) { .scroll-text { font-size: 2.2rem; letter-spacing: 8px; } }
+
+        canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 150; }
+    </style>
+</head>
+<body>
+
+    <div id="countdown-screen">10</div>
+
+    <div id="question-screen">
+        <h1>BẠN ĐÃ SẴN SÀNG NHÌN LẠI MỘT NĂM QUA CHƯA?</h1>
+        <button id="ready-btn">Đã sẵn sàng</button>
+    </div>
+
+    <div id="gallery-screen">
+        <div id="photo-container"></div>
+    </div>
+
+    <div id="lixi-screen">
+        <div class="lixi-container">
+            <div class="envelope" id="envelope"></div>
+            <div class="scroll" id="scroll">
+                <div class="scroll-wood"></div>
+                <div class="scroll-content">
+                    <div class="scroll-text" id="wish-text"></div>
+                </div>
+                <div class="scroll-wood wood-bottom"></div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="https://www.chosic.com/wp-content/uploads/2021/07/Rainy-Day-Background-Music.mp3"></audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // Cập nhật đường dẫn ảnh của bạn vào đây
+        const photos = [
+            {src: './Hình 1.jpg', txt: 'Lặng nhìn lại...'},
+            {src: './hình 10.JPEG', txt: 'Từng bước chân ta đi'},
+            {src: './Hình 2.jpg', txt: 'Khoảnh khắc đáng nhớ'},
+            {src: './Hình 3.jpg', txt: 'Gói trọn niềm vui'},
+            {src: './Hình 4.jpg', txt: 'Hành trình vươn xa'},
+            {src: './hình 5.JPG', txt: 'Vượt qua thử thách'},
+            {src: './hình 6.jpg', txt: 'Gặt hái thành công'},
+            {src: './hình 7.jpg', txt: 'Khắc ghi ký ức'},
+            {src: './hình 9.JPG', txt: 'Để rồi nhận ra...'},
+            {src: './hình 8.JPG', txt: 'Hạnh phúc ở ngay đây!'}
+        ];
+
+        const wishes = [
+            "VẠN SỰ NHƯ Ý",
+            "AN KHANG THỊNH VƯỢNG",
+            "TẤN TÀI TẤN LỘC",
+            "CUNG CHÚC TÂN XUÂN",
+            "MÃ ĐÁO THÀNH CÔNG",
+            "SỨC KHỎE DỒI DÀO"
+        ];
+
+        let count = 10;
+        const countdownEl = document.getElementById('countdown-screen');
+        const timer = setInterval(() => {
+            count--;
+            countdownEl.innerText = count;
+            if (count <= 0) {
+                clearInterval(timer);
+                countdownEl.style.display = 'none';
+                document.getElementById('question-screen').style.display = 'flex';
+            }
+        }, 1000);
+
+        document.getElementById('ready-btn').onclick = () => {
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('gallery-screen').style.display = 'block';
+            initGallery();
+        };
+
+        function initGallery() {
+            const container = document.getElementById('photo-container');
+            photos.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'photo-card';
+                div.innerHTML = `<img src="${p.src}"><div class="caption">${p.txt}</div>`;
+                container.appendChild(div);
+            });
+            startMontage();
+        }
+
+        function startMontage() {
+            const cards = document.querySelectorAll('.photo-card');
+            let flickerIdx = 0;
+            const fastLoop = setInterval(() => {
+                cards.forEach(c => { c.style.visibility = 'hidden'; c.classList.remove('fast-flicker'); });
+                let randomCard = cards[Math.floor(Math.random() * cards.length)];
+                randomCard.style.visibility = 'visible';
+                randomCard.classList.add('fast-flicker');
+                flickerIdx++;
+                if (flickerIdx > 30) {
+                    clearInterval(fastLoop);
+                    cards.forEach(c => { c.style.visibility = 'hidden'; c.classList.remove('fast-flicker'); });
+                    setTimeout(() => startCinematic(cards), 500);
+                }
+            }, 80);
+        }
+
+        function startCinematic(cards) {
+            let current = 0;
+            const showNext = () => {
+                if (current > 0) {
+                    cards[current - 1].classList.remove('active');
+                    cards[current - 1].classList.add('exit');
+                }
+                if (current < cards.length) {
+                    cards[current].style.visibility = 'visible';
+                    cards[current].classList.add('active');
+                    current++;
+                    setTimeout(showNext, 3500);
+                } else {
+                    setTimeout(endGallery, 1500);
+                }
+            };
+            showNext();
+        }
+
+        function endGallery() {
+            const gallery = document.getElementById('gallery-screen');
+            gallery.style.transition = 'opacity 2s';
+            gallery.style.opacity = '0';
+            setTimeout(() => {
+                gallery.style.display = 'none';
+                document.getElementById('lixi-screen').style.display = 'flex';
+                document.getElementById('bg-music').play().catch(e => console.log("Yêu cầu tương tác để phát nhạc"));
+            }, 2000);
+        }
+
+        document.getElementById('envelope').onclick = function() {
+            const scroll = document.getElementById('scroll');
+            const wishText = document.getElementById('wish-text');
+            
+            wishText.innerText = wishes[Math.floor(Math.random() * wishes.length)];
+            scroll.classList.add('open');
+            
+            var duration = 10 * 1000;
+            var animationEnd = Date.now() + duration;
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                confetti({ 
+                    particleCount: 50, 
+                    spread: 90, 
+                    origin: { x: Math.random(), y: 0.6 }, 
+                    zIndex: 200,
+                    colors: ['#D4AF37', '#C0392B', '#ffffff']
+                });
+            }, 300);
+        };
+    </script>
+</body>
+</html>
